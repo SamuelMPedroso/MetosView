@@ -1,0 +1,107 @@
+<div class="app-container">
+  <header class="app-header">
+    <div class="container">
+      <h1>🌤️ {{ title }}</h1>
+    </div>
+  </header>
+
+  <main class="app-main container mt-3">
+    <!-- Error Message -->
+    <div *ngIf="error" class="alert alert-error">
+      {{ error }}
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="loading" class="alert alert-info">
+      Carregando...
+    </div>
+
+    <div class="app-content">
+      <!-- Sidebar: Cities List -->
+      <aside class="sidebar">
+        <h2>Cidades</h2>
+        <div class="cities-list">
+          <button
+            *ngFor="let city of cities"
+            (click)="selectCity(city)"
+            [class.active]="selectedCity?.id === city.id"
+            class="city-item"
+          >
+            <span class="city-name">{{ city.name }}</span>
+            <span class="city-country">{{ city.country }}</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content: Weather Details -->
+      <section class="weather-section">
+        <div *ngIf="selectedCity; else noSelection" class="weather-card">
+          <div class="weather-header">
+            <div>
+              <h2>{{ selectedCity.name }}, {{ selectedCity.country }}</h2>
+              <p class="coordinates">📍 {{ selectedCity.latitude.toFixed(2) }}° N, {{ selectedCity.longitude.toFixed(2) }}° W</p>
+            </div>
+            <button (click)="refreshWeather()" class="btn btn-primary" [disabled]="!currentWeather || loading">
+              🔄 Atualizar
+            </button>
+          </div>
+
+          <!-- Current Weather -->
+          <div *ngIf="currentWeather" class="weather-current">
+            <div class="weather-main">
+              <img [src]="currentWeather.iconUrl" [alt]="currentWeather.description" class="weather-icon">
+              <div class="weather-temps">
+                <h3>{{ currentWeather.temperature | number: '1.1-1' }}°C</h3>
+                <p>Sensação térmica: {{ currentWeather.feelsLike | number: '1.1-1' }}°C</p>
+                <p class="weather-desc">{{ currentWeather.description }}</p>
+              </div>
+            </div>
+
+            <!-- Weather Details Grid -->
+            <div class="weather-details">
+              <div class="detail-item">
+                <span class="detail-label">💧 Umidade</span>
+                <span class="detail-value">{{ currentWeather.humidity }}%</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">💨 Vento</span>
+                <span class="detail-value">{{ currentWeather.windSpeed | number: '1.1-1' }} m/s</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">🌡️ Pressão</span>
+                <span class="detail-value">{{ currentWeather.pressure | number: '1.0-0' }} hPa</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">☁️ Nuvem</span>
+                <span class="detail-value">{{ currentWeather.cloudPercentage }}%</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">🌧️ Precipitação</span>
+                <span class="detail-value">{{ currentWeather.precipitation | number: '1.1-1' }} mm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather History -->
+          <div *ngIf="weatherHistory.length > 0" class="weather-history">
+            <h3>Histórico (últimos 7 dias)</h3>
+            <div class="history-list">
+              <div *ngFor="let weather of weatherHistory" class="history-item">
+                <span class="history-date">{{ weather.date | date: 'short' }}</span>
+                <span class="history-temp">{{ weather.temperature | number: '1.1-1' }}°C</span>
+                <span class="history-desc">{{ weather.description }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noSelection>
+          <div class="empty-state">
+            <h3>Selecione uma cidade para ver o clima</h3>
+            <p>Escolha uma cidade da lista à esquerda para visualizar as informações meteorológicas.</p>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+  </main>
+</div>
